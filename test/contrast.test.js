@@ -7,7 +7,12 @@ import { describe, expect, it } from 'vitest'
 import { contrast, loadYaml } from '@nera-static/test-utils'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
-const color = loadYaml(path.join(ROOT, 'config', 'theme.yaml')).tokens.color
+// The defaults are written in the short form where one exists (`#fff`, as
+// nera-stan's css/color-hex-length asks of theme.css, which repeats them);
+// the contrast helper reads `#rrggbb` only.
+const long = (hex) => hex.replace(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i, '#$1$1$2$2$3$3')
+const color = Object.fromEntries(Object.entries(loadYaml(path.join(ROOT, 'config', 'theme.yaml')).tokens.color)
+    .map(([name, value]) => [name, long(value)]))
 
 // §S20, "Contrast of the defaults", the werkbank line, as `fg/bg: ratio`.
 const RECORDED = {

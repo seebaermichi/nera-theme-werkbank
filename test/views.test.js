@@ -71,7 +71,7 @@ describe('Shell (§S2.2–§S2.5, §S2.8)', () => {
     it('emits every default token as a --theme-* custom property', () => {
         const html = renderShell()
         expect(html).toContain('--theme-color-accent:#1b3f8b;')
-        expect(html).toContain('--theme-color-accent-text:#ffffff;')
+        expect(html).toContain('--theme-color-accent-text:#fff;')
         expect(html).toContain('--theme-size-measure:40rem;')
         const rule = html.match(/<style>:root\{([^}]*)\}<\/style>/)[1]
         const count = Object.values(TOKENS).reduce((sum, names) => sum + names.length, 0)
