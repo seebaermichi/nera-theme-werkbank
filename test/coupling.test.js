@@ -22,10 +22,30 @@ couplingSuite({
 
 const css = fs.readFileSync(path.join(ROOT, 'assets', 'css', 'theme.css'), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')
 
-// The declarations of the rule whose prelude is exactly `selector`.
-const ruleOf = (selector) => {
+// The declarations of the rule in `source` whose prelude is exactly `selector`.
+const ruleOf = (selector, source = css) => {
     const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/,\s*/g, ',\\s*')
-    return new RegExp(`(^|\\n)${escaped}\\s*\\{([^}]*)\\}`).exec(css)?.[2] ?? ''
+    return new RegExp(`(^|\\n)${escaped}\\s*\\{([^}]*)\\}`).exec(source)?.[2] ?? ''
+}
+
+// The index of the `}` that closes the block whose `{` is at `open`.
+const closingBrace = (source, open) => {
+    let depth = 0
+    let end = open
+    for (; end < source.length; end++) {
+        if (source[end] === '{') depth++
+        else if (source[end] === '}' && --depth === 0) break
+    }
+    return end
+}
+
+// The body of the first `@media <query>` block, its rules unindented.
+const mediaBody = (query) => {
+    const head = `@media ${query} {`
+    const start = css.indexOf(head)
+    if (start === -1) return ''
+    const open = start + head.length - 1
+    return css.slice(open + 1, closingBrace(css, open)).replace(/\n {4}/g, '\n')
 }
 
 // `css` without the body of every `@media (prefers-reduced-motion: no-preference)`.
@@ -34,13 +54,7 @@ const outsideNoPreference = () => {
     for (;;) {
         const start = out.search(/@media\s*\(\s*prefers-reduced-motion\s*:\s*no-preference\s*\)\s*\{/)
         if (start === -1) return out
-        let depth = 0
-        let end = out.indexOf('{', start)
-        for (; end < out.length; end++) {
-            if (out[end] === '{') depth++
-            else if (out[end] === '}' && --depth === 0) break
-        }
-        out = out.slice(0, start) + out.slice(end + 1)
+        out = out.slice(0, start) + out.slice(closingBrace(out, out.indexOf('{', start)) + 1)
     }
 }
 
@@ -98,6 +112,23 @@ describe('The Werkbank look (§S19.7, §S20)', () => {
         expect(css).toMatch(/--werkbank-rule:\s*3px solid var\(--werkbank-text\);/)
         expect(css).toMatch(/--werkbank-radius:\s*var\(--theme-size-radius, 0\);/)
         expect(css).not.toMatch(/border-radius:(?!\s*var\(--werkbank-radius\);)/)
+    })
+
+    it('gives the hero a picture column only while the seam holds a picture', () => {
+        expect(ruleOf('.hero__inner')).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\);/)
+        expect(ruleOf('.hero__inner:has(> .hero__media:not(:empty))', mediaBody('(min-width: 48em)')))
+            .toMatch(/grid-template-columns:\s*minmax\(0, 1\.1fr\) minmax\(0, 1fr\);/)
+        expect(ruleOf('.hero__inner', mediaBody('(max-width: 47.99em)'))).toMatch(/grid-template-columns:\s*1fr;/)
+    })
+
+    it('sets a one-page section off with the 3px rule, its first and last child flush', () => {
+        const section = ruleOf('.page__body > section')
+        expect(section).toMatch(/border-top:\s*var\(--werkbank-rule\);/)
+        expect(section).toMatch(/margin-top:\s*calc\(var\(--werkbank-space\) \* 3\);/)
+        expect(section).toMatch(/padding-top:\s*calc\(var\(--werkbank-space\) \* 1\.5\);/)
+        expect(ruleOf('.page__body > section > :first-child, .page__body > section > a:empty:first-child + *')).toMatch(/margin-top:\s*0;/)
+        expect(ruleOf('.page__body > section > :last-child')).toMatch(/margin-bottom:\s*0;/)
+        expect(ruleOf('.page__body > section', mediaBody('(max-width: 47.99em)'))).toMatch(/margin-top:\s*calc\(var\(--werkbank-space\) \* 2\);/)
     })
 
     it('hides every unfilled seam wrapper', () => {
