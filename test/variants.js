@@ -1,6 +1,9 @@
 // The fixture variants the global setup builds, and the token values the
 // overrides variant sets, which the tests read back.
+import path from 'node:path'
 import { writeFiles } from '@nera-static/test-utils'
+
+export const ROOT = path.resolve(import.meta.dirname, '..')
 
 export const OVERRIDE = { token: 'color.accent', value: '#006400' }
 
