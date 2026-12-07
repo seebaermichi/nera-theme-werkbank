@@ -50,6 +50,10 @@ describe('Package', () => {
 
     it('has the fields of §S2.1 with the exact values', () => {
         expect(pkg.name).toBe('@nera-static/theme-werkbank')
+        // The version is the newest CHANGELOG entry, so a release that forgets
+        // one of the two fails here.
+        const changelog = fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf-8')
+        expect(pkg.version).toBe(changelog.match(/^## \[(\d+\.\d+\.\d+)\]/m)[1])
         expect(pkg.type).toBe('module')
         expect(pkg.license).toBe('MIT')
         expect(pkg.description).toBe('A Nera business theme for trades: joiners, roofers, plumbers and fitters.')
