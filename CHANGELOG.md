@@ -2,6 +2,12 @@
 
 All notable changes to `@nera-static/theme-werkbank` are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and the theme follows [semantic versioning](https://semver.org/) over its contract (see the README).
 
+## [1.0.1] - 2026-12-07
+
+### Changed
+
+-   README: the hero without a picture (its texts run across the whole yellow panel) and the 3px rule that sets a one-page section off.
+
 ## [1.0.0] - 2026-12-07
 
 ### Added

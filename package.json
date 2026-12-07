@@ -1,6 +1,6 @@
 {
     "name": "@nera-static/theme-werkbank",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "description": "A Nera business theme for trades: joiners, roofers, plumbers and fitters.",
     "type": "module",
     "exports": {

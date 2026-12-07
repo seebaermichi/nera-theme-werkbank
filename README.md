@@ -190,7 +190,7 @@ include /vendor/plugin-images/picture
 +picture(item.meta.images && item.meta.images.image, { alt: item.meta.image_alt, class: 'card__image' })
 ```
 
-A page's image is its `image` frontmatter key (`frontmatter_keys: [image]` in `config/images.yaml`), its text alternative `image_alt`; `hero` holds only the hero's texts. With the hero image rendered eagerly through the seam, set `eager_first: false` in `config/images.yaml`, so it does not compete with the first Markdown image. The hero photograph fills the right half of the yellow panel at full height and the child-page cards are 4:3, so crop an original once with plugin-images' query parameters where its subject would be cut (`image: /images/stairs.jpg?ratio=4:3&focus=50,30`).
+A page's image is its `image` frontmatter key (`frontmatter_keys: [image]` in `config/images.yaml`), its text alternative `image_alt`; `hero` holds only the hero's texts. With the hero image rendered eagerly through the seam, set `eager_first: false` in `config/images.yaml`, so it does not compete with the first Markdown image. The hero photograph fills the right half of the yellow panel at full height and the child-page cards are 4:3, so crop an original once with plugin-images' query parameters where its subject would be cut (`image: /images/stairs.jpg?ratio=4:3&focus=50,30`). Without a hero picture (the `hero-media` seam renders nothing), the hero's texts run across the whole yellow panel, with no empty half beside them.
 
 ```pug
 //- theme/views/partials/stack-group.pug — plugin-stacks, the stack group `home`
@@ -205,7 +205,7 @@ if app.stackGroups && app.stackGroups.home && app.stackGroups.home.length
 
 The stack group is whatever your site makes of it; on a trades site, customer voices. The classes `stack-group`, `stack-group__item`, `stack-group__body` and `stack-group__title` are the theme's, styled as a grid of yellow panels with the title at the foot; the title is a `p`, not a heading, so the page's heading order does not depend on the group. A multilingual site reads `app.stackGroupsByLang.home[pageLang({ meta })]` instead of `app.stackGroups.home`.
 
-**One-page sections.** `@nera-static/plugin-one-page` appends each source page to its target's body as a bare `<section>`; the theme styles every `section` directly in `div.page__body` and needs no class from it, so leave `content_wrapper_attributes` unset.
+**One-page sections.** `@nera-static/plugin-one-page` appends each source page to its target's body as a bare `<section>`; the theme styles every `section` directly in `div.page__body`, set off by a 3px graphite rule above it, and needs no class from it, so leave `content_wrapper_attributes` unset.
 
 ## Configuration: `config/theme.yaml`
 
