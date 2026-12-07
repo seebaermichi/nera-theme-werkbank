@@ -1,9 +1,12 @@
 ---
 layout: pages/default.pug
+lang: en
+slug: imprint
 title: Imprint
-description: Who runs the fixture site of @nera-static/theme-werkbank.
+description: Legal information according to § 5 DDG.
+robots: noindex,follow
 ---
 
-# Imprint
+## Information according to § 5 DDG
 
-The fixture site of the theme's tests. A real site names its operator here.
+Holm & Sons, Gießerstraße 18, 04229 Leipzig, Germany. This is a sample page of the theme's test site.
