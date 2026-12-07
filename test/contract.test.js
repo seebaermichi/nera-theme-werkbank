@@ -14,8 +14,13 @@ contractSuite({
     blocks: ['head', 'header', 'main', 'footer', 'scripts'],
     helpers: ['pageLang', 'homeHref'],
     globals: ['neraTheme'],
-    keys: ['tokens'],
-    tokens: { color: ['bg', 'text', 'accent'], font: ['body'] },
+    keys: ['label', 'tokens', 'extra_css', 'footer_links', 'footer'],
+    tokens: {
+        color: ['bg', 'surface', 'text', 'muted', 'accent', 'accent_text', 'border', 'focus'],
+        font: ['body', 'heading', 'mono'],
+        size: ['base', 'measure', 'width', 'radius', 'space'],
+    },
+    values: { 'label': 'Werkbank', 'extra_css': [], 'footer_links': [], 'footer': { show_hours: true } },
     tKeys: ['Skip to content', 'Main navigation'],
     classes: [
         'skip-link', 'site-header', 'site-header__inner', 'site-header__brand', 'site-header__nav',
