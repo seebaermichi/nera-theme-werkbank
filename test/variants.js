@@ -44,6 +44,31 @@ const withoutBusiness = (site, keys) => {
     fs.writeFileSync(file, `${JSON.stringify(app, null, 4)}\n`)
 }
 
+// Rewrite one file of the mirror through `change(text)`.
+const editFile = (file, change) => fs.writeFileSync(file, change(fs.readFileSync(file, 'utf-8')))
+
+// text.replace that throws when `pattern` matches nothing, so a variant
+// cannot silently build the fixture unchanged after the fixture moved on.
+const replaceOnce = (text, pattern, replacement) => {
+    if (!pattern.test(text)) {
+        throw new Error(`variants.js: ${pattern} matches nothing; the fixture changed under the variant.`)
+    }
+    return text.replace(pattern, replacement)
+}
+
+// Frontmatter lines added after the `slug:` line of an English page.
+const afterSlug = (site, page, lines) =>
+    editFile(path.join(site, 'pages', page), (text) => replaceOnce(text, /^(slug: .*\n)/m, `$1${lines.join('\n')}\n`))
+
+// What the `facts` variant writes (§S19.2): an entry without a value before
+// the home page's four pairs and a fifth complete pair after them; two pairs
+// on a default page; a list of incomplete entries and an empty list.
+export const FACTS = {
+    incomplete: 'Founded',
+    fifth: { label: 'Apprentices', value: '2' },
+    default: [{ label: 'Joiners', value: '7' }, { label: 'Apprentices', value: '2' }],
+}
+
 export const VARIANTS = {
     // The fixture as committed.
     default: null,
@@ -78,23 +103,43 @@ export const VARIANTS = {
     // loses `show_hours` and with it div.visit.
     noaddress: (site) => {
         withoutBusiness(site, ADDRESS_FIELDS)
-        const home = path.join(site, 'pages', 'de', 'index.md')
-        fs.writeFileSync(home, fs.readFileSync(home, 'utf-8').replace(/^show_hours: true\n/m, ''))
+        editFile(path.join(site, 'pages', 'de', 'index.md'), (text) => replaceOnce(text, /^show_hours: true\n/m, ''))
     },
     // No opening hours in `business`: div.visit holds the address only.
     nohours: (site) => withoutBusiness(site, ['hours', 'hours_note']),
     // No phone number in `business`, the rest kept: no phone link in the
     // header (§S19.6).
     nophone: (site) => withoutBusiness(site, ['phone']),
+    // facts edge cases (§S19.2), see FACTS: home keeps its four pairs,
+    // about.html shows two, services.html (only incomplete entries) and
+    // opening-hours.html (an empty list) render no dl.
+    facts: (site) => {
+        editFile(path.join(site, 'pages', 'index.md'), (text) => replaceOnce(
+            replaceOnce(text, /^facts:\n/m, `facts:\n    - label: ${FACTS.incomplete}\n`),
+            /^(\s+value: 5 years\n)/m,
+            `$1    - label: ${FACTS.fifth.label}\n      value: '${FACTS.fifth.value}'\n`,
+        ))
+        afterSlug(site, 'about.md', ['facts:', ...FACTS.default.flatMap(({ label, value }) => [`    - label: ${label}`, `      value: '${value}'`])])
+        afterSlug(site, 'services.md', ['facts:', '    - label: Since', "    - value: '1998'"])
+        afterSlug(site, 'opening-hours.md', ['facts: []'])
+    },
+    // The two stacks of each language with their stack_order swapped, so
+    // the order on the page follows stack_order, not the file names.
+    reordered: (site) => {
+        for (const dir of ['stacks', path.join('de', 'stacks')]) {
+            for (const [file, order] of [['voice-1.md', 2], ['voice-2.md', 1]]) {
+                editFile(path.join(site, 'pages', dir, file), (text) => replaceOnce(text, /^stack_order: \d+$/m, `stack_order: ${order}`))
+            }
+        }
+    },
     // Subdirectory deploy.
     sub: (site) => appendYaml(site, 'app.yaml', `base_path: ${BASE_PATH}`),
     // No `lang` in config/app.yaml and none in the English pages: their
     // <html lang> falls back to `en`.
     lang: (site) => {
-        const edit = (file, change) => fs.writeFileSync(file, change(fs.readFileSync(file, 'utf-8')))
-        edit(path.join(site, 'config', 'app.yaml'), (text) => text.replace(/^lang: .*\n/m, ''))
+        editFile(path.join(site, 'config', 'app.yaml'), (text) => text.replace(/^lang: .*\n/m, ''))
         for (const file of listFiles(path.join(site, 'pages'), ['.md'])) {
-            edit(path.join(site, 'pages', file), (text) => text.replace(/^lang: en\n/m, ''))
+            editFile(path.join(site, 'pages', file), (text) => text.replace(/^lang: en\n/m, ''))
         }
     },
 }
