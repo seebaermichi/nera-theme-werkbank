@@ -3,7 +3,11 @@
 [![Test](https://github.com/seebaermichi/nera-theme-werkbank/actions/workflows/test.yml/badge.svg)](https://github.com/seebaermichi/nera-theme-werkbank/actions/workflows/test.yml)
 [![npm version](https://img.shields.io/npm/v/@nera-static/theme-werkbank)](https://www.npmjs.com/package/@nera-static/theme-werkbank)
 
+[![Live demo: Werkbank](https://img.shields.io/badge/%E2%96%B6%20Live%20demo-Werkbank-d97706?style=for-the-badge)](https://nera.js.org/themes/business/werkbank/)
+
 A theme for the [Nera](https://github.com/seebaermichi/nera) static site generator, made for trades: joiners, roofers, plumbers and fitters. A front page with a hero, key figures, services, customer voices, address and opening hours; a contact page with the form, project lists and photo galleries, legal pages. It is presentation only — Pug views, one stylesheet, one self-hosted webfont and a `config/theme.yaml` of design tokens — and takes the whole contract of [`@nera-static/theme-business`](https://www.npmjs.com/package/@nera-static/theme-business), so a site switches between the two by changing `theme:` alone.
+
+🔗 **Live demo:** [nera.js.org/themes/business/werkbank/](https://nera.js.org/themes/business/werkbank/)
 
 📖 **Documentation:** [nera.js.org](https://nera.js.org)
 
